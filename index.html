@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ortaklar PCB | Teknik Tasarım Merkezi v60</title>
+    <style>
+        :root { 
+            --neon-blue: #0088cc; --dark-bg: #0b0f13; --nav-bg: #070a0d; 
+            --card-bg: #151b23; --text-main: #e1e8ed; --success: #27ae60; --danger: #e74c3c;
+        }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: var(--dark-bg); color: var(--text-main); overflow-x: hidden; }
+
+        /* --- KARA ŞİMŞEK LOADER --- */
+        #loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 10000; transition: 0.8s; }
+        .loader-logo { width: 110px; height: 110px; border-radius: 50%; border: 2px solid var(--neon-blue); margin-bottom: 25px; box-shadow: 0 0 20px var(--neon-blue); animation: logoPulse 2s infinite; }
+        @keyframes logoPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        .scanner-container { width: 280px; display: flex; gap: 8px; justify-content: center; }
+        .led { width: 12px; height: 12px; background: #1a1a1a; border-radius: 50%; animation: knightRider 2s infinite; }
+        @keyframes knightRider { 0%, 100% { background: #1a1a1a; } 10% { background: var(--neon-blue); box-shadow: 0 0 15px var(--neon-blue); } }
+        .led:nth-child(2) { animation-delay: 0.2s; } .led:nth-child(3) { animation-delay: 0.4s; } .led:nth-child(4) { animation-delay: 0.6s; }
+
+        /* --- TOAST --- */
+        #toast { visibility: hidden; min-width: 250px; background-color: var(--success); color: #fff; text-align: center; border-radius: 8px; padding: 16px; position: fixed; z-index: 50000; right: 30px; top: 100px; font-weight: bold; transform: translateX(150%); transition: 0.4s; }
+        #toast.show { visibility: visible; transform: translateX(0); }
+
+        nav { background: var(--nav-bg); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0,136,204,0.3); position: sticky; top: 0; z-index: 100; height: 70px; }
+        .nav-logo-img { width: 45px; height: 45px; border-radius: 50%; border: 1px solid var(--neon-blue); }
+        .nav-links button { background: none; border: none; color: white; cursor: pointer; font-weight: bold; font-size: 11px; margin-left: 12px; text-transform: uppercase; }
+        
+        .shipping-info-bar { background: #1a1f26; color: #ccc; font-size: 11px; text-align: center; padding: 5px 0; letter-spacing: 1px; border-bottom: 1px solid var(--neon-blue); }
+
+        .page { display: none; width: 100%; min-height: calc(100vh - 100px); box-sizing: border-box; }
+        .active-page { display: block !important; }
+
+        #home { background-image: linear-gradient(rgba(11, 15, 19, 0.92), rgba(11, 15, 19, 0.92)), url('devre-arka-plan.jpg'); background-size: cover; background-position: center; background-attachment: fixed; padding: 40px 20px; text-align: center; }
+        .hero-title { font-size: 50px; color: var(--neon-blue); letter-spacing: 12px; text-shadow: 0 0 25px var(--neon-blue); margin: 0; }
+        .section-header { font-size: 24px; color: var(--neon-blue); margin: 40px 0 20px; border-bottom: 2px solid #222; display: inline-block; padding-bottom: 10px; text-transform: uppercase; letter-spacing: 2px; }
+
+        /* --- PRODUCT GRID --- */
+        .product-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .card { background: var(--card-bg); padding: 15px; border-radius: 14px; border: 1px solid #222; text-align: center; transition: 0.4s; }
+        .card:hover { border-color: var(--neon-blue); transform: translateY(-7px); }
+        .p-img-box { width: 120px; height: 120px; background: #fff; margin: 0 auto 10px; border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .p-img-box img { width: 100%; height: 100%; object-fit: contain; padding: 5px; }
+        .p-title { font-size: 13px; font-weight: bold; color: var(--neon-blue); min-height: 35px; display: flex; align-items: center; justify-content: center; }
+
+        /* --- SEPET --- */
+        .cart-container { max-width: 800px; margin: 30px auto; background: var(--card-bg); padding: 25px; border-radius: 18px; border: 1px solid var(--neon-blue); }
+        .cart-item { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #333; padding: 15px 0; gap: 15px; }
+        .cart-img-small { width: 60px; height: 60px; background: #fff; border-radius: 5px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .cart-img-small img { width: 100%; height: 100%; object-fit: contain; }
+        .cart-controls { display: flex; align-items: center; gap: 10px; }
+        .qty-btn { background: #2c3e50; color: white; border: none; width: 30px; height: 30px; border-radius: 5px; cursor: pointer; }
+        .del-btn { background: var(--danger); border: none; padding: 8px 12px; border-radius: 5px; color: white; cursor: pointer; font-weight: bold; }
+
+        .form-container { max-width: 700px; margin: 40px auto; background: var(--card-bg); padding: 35px; border-radius: 20px; border: 1px solid var(--neon-blue); }
+        input, select, textarea { width: 100%; padding: 12px; margin: 8px 0; background: #070a0d; border: 1px solid #333; color: white; border-radius: 7px; box-sizing: border-box; }
+        .btn-main { background: var(--success); color: white; border: none; padding: 16px; border-radius: 9px; width: 100%; font-weight: bold; cursor: pointer; font-size: 16px; transition: 0.3s; }
+        
+        /* MODAL */
+        #mail-modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90%; max-width: 400px; background: #151b23; border: 2px solid var(--neon-blue); z-index: 30000; padding: 30px; border-radius: 20px; text-align: center; box-shadow: 0 0 100px #000; }
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 29999; }
+
+        @media (max-width: 1100px) { .product-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 768px) { .product-grid { grid-template-columns: repeat(2, 1fr); } }
+    </style>
+</head>
+<body>
+
+<div id="loader"><img src="logo.png" class="loader-logo"><div class="scanner-container"><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div></div></div>
+<div id="toast"></div>
+<div class="shipping-info-bar">🚚 750 TL ÜZERİ SİPARİŞLERDE KARGO BEDAVA!</div>
+
+<nav>
+    <div onclick="showPage('home')" style="cursor:pointer; display:flex; align-items:center;"><img src="logo.png" class="nav-logo-img"><span style="color:var(--neon-blue); font-weight:bold; margin-left:12px; font-size:18px;">ORTAKLAR PCB</span></div>
+    <div class="nav-links">
+        <button onclick="showPage('home')">Anasayfa</button>
+        <button onclick="showPage('market')">Ürünler</button>
+        <button onclick="showPage('cart-page')">🛒 (<span id="cart-count">0</span>)</button>
+        <button onclick="showPage('pcb-page')" style="background:var(--neon-blue); padding:10px 16px; border-radius:7px;">PCB TEKLİF</button>
+    </div>
+</nav>
+
+<div id="modal-bg" class="overlay"></div>
+<div id="mail-modal">
+    <h2 style="color:var(--neon-blue);">🚀 Gmail Hazır!</h2>
+    <p>Gmail açıldığında lütfen <b>devrenizin resmini</b> mailinize eklemeyi unutmayın.</p>
+    <button class="btn-main" onclick="openGmail()">TAMAM, GİT</button>
+</div>
+
+<div id="home" class="page active-page">
+    <h1 class="hero-title">ANASAYFA</h1>
+    <p style="color: #aaa; font-style: italic; margin-top: 20px;">"Mühendislik sınır tanımaz; biz hayallerinizi bakıra, projelerinizi gerçeğe dönüştürmek için buradayız."</p>
+    <div style="font-size: 13px; color: var(--success); font-weight: bold; text-transform: uppercase; letter-spacing: 1px; margin: 15px 0;">KARGO AVANTAJI: 750 TL ÜZERİ ÜCRETSİZ</div>
+    
+    <div class="section-header">POPÜLER ÜRÜNLER</div>
+    <div id="pop-container" class="product-grid"></div> 
+    
+    <div class="section-header">PCB TASARIM EKLE</div>
+    <p style="max-width: 800px; margin: 0 auto 20px; color: #ccc; font-size: 15px; line-height: 1.5;">Tasarımını yaptığınız elektronik devreleri profesyonel baskı kalitesiyle hayata geçirin. Şemanızı gönderin, mermi gibi üretelim.</p>
+    
+    <button class="btn-main" style="max-width:300px; background:var(--neon-blue); margin:0 auto; display:block;" onclick="showPage('pcb-page')">HEMEN TEKLİF AL</button>
+</div>
+
+<div id="market" class="page">
+    <h2 style="text-align:center; color:var(--neon-blue); padding-top:20px;">TÜM ÜRÜNLER</h2>
+    <div id="product-container" class="product-grid"></div>
+</div>
+
+<div id="cart-page" class="page">
+    <div class="cart-container">
+        <div id="cart-view">
+            <h2>Alışveriş Sepetiniz</h2>
+            <div id="cart-list">Henüz ürün eklemediniz.</div>
+            <div id="price-box" style="display:none; margin-top:20px; background:rgba(0,0,0,0.2); padding:15px; border-radius:10px;">
+                <div style="display:flex; justify-content:space-between;"><span>Ara Toplam:</span> <span id="sub-total">₺0</span></div>
+                <div style="display:flex; justify-content:space-between;"><span>Kargo Ücreti:</span> <span id="shipping-fee">₺0</span></div>
+                <div style="display:flex; justify-content:space-between; font-weight:bold; color:var(--neon-blue); font-size:18px; margin-top:10px; border-top:1px solid #444; padding-top:10px;">
+                    <span>Genel Toplam:</span> <span id="grand-total">₺0</span>
+                </div>
+                <button class="btn-main" style="margin-top:20px; background:var(--neon-blue);" onclick="togglePay(true)">ÖDEMEYE GEÇ</button>
+            </div>
+        </div>
+        <div id="pay-view" style="display:none;">
+            <h2>Teslimat Bilgileri</h2>
+            <form id="order-form">
+                <input type="text" name="Müşteri" placeholder="Ad Soyad" required>
+                <input type="tel" name="Telefon" placeholder="Telefon Numarası" required>
+                <textarea name="Adres" placeholder="Açık Adres" rows="3" required></textarea>
+                <textarea name="Sipariş_Detayı" id="s-detay" style="display:none;"></textarea>
+                <div style="background:#070a0d; border:1px dashed var(--success); padding:15px; text-align:center; color:var(--success); margin:15px 0;">Ödeme: Banka Havalesi / IBAN TR00 0000 0000 0000 0000 0000 00</div>
+                <button type="submit" class="btn-main">SİPARİŞİ ONAYLA</button>
+            </form>
+            <button style="background:none; border:none; color:#888; width:100%; margin-top:10px; cursor:pointer;" onclick="togglePay(false)">← Sepete Geri Dön</button>
+        </div>
+    </div>
+</div>
+
+<div id="pcb-page" class="page">
+    <div class="form-container">
+        <h2 style="color:var(--neon-blue); text-align:center;">PCB Teklif Al</h2>
+        <p style="text-align:center; color:#aaa; font-size:13px; margin-bottom:20px;">Lütfen devrenizin resmini mail ile paylaşın.</p>
+        <input type="text" id="p-ad" placeholder="Ad Soyad">
+        <div style="display:flex; gap:10px;">
+            <input type="number" id="p-adet" placeholder="Adet">
+            <select id="p-kat"><option>1 Katman</option><option>2 Katman</option></select>
+        </div>
+        <textarea id="p-not" placeholder="Teknik detaylar..." rows="5"></textarea>
+        <button class="btn-main" style="background:var(--neon-blue); margin-top:10px;" onclick="preparePcbMail()">GMAİL İLE TEKLİF AL</button>
+    </div>
+</div>
+
+<script>
+    const products = [
+        {n: "Arduino Uno R3", p: 324.88, i: "arduino uno r3.jpeg"},
+        {n: "ESP32 DevKit", p: 433.82, i: "esp.jpeg"},
+        {n: "Arduino Nano", p: 282.74, i: "arduino nano.jpeg"},
+        {n: "SG90 Servo", p: 132.66, i: "sg90 servo.jpeg"},
+        {n: "L298N Sürücü", p: 257.39, i: "l298n.jpeg"},
+        {n: "HC-SR04 Mesafe", p: 124.71, i: "hcsr04.jpeg"},
+        {n: "Bakır Plaket 10x15", p: 75.76, i: "bakır plaket.jpeg"},
+        {n: "Bakır Plaket 20x30", p: 170.45, i: "bakır plaket.jpeg"},
+        {n: "Jumper Kablo E-E", p: 99.90, i: "jumper erkek.jpeg"},
+        {n: "Jumper Kablo E-D", p: 99.90, i: "jumper erkek dişi.jpeg"},
+        {n: "9V Pil Başlığı", p: 12.99, i: "pil başlığı.jpeg"},
+        {n: "Breadboard Büyük", p: 135.85, i: "breadboard.jpeg"},
+        {n: "RGB LED (4 Pin)", p: 12.33, i: "rgb led.jpeg"},
+        {n: "Kırmızı LED (10lu)", p: 7.5, i: "kırmızı led.jpeg"},
+        {n: "Mavi LED (10lu)", p: 7.5, i: "mavi led.jpeg"},
+        {n: "DHT11 Isı Nem", p: 103.86, i: "dht11.jpeg"},
+        {n: "5V Röle Kartı", p: 107.42, i: "5v role.jpg"},
+        {n: "Buzzer 5V", p: 53.47, i: "buzzer.jpeg"},
+        {n: "Lehim Teli 50gr", p: 149.75, i: "tel.jpg"},
+        {n: "Yan Keski 5 inch", p: 198.63, i: "yankeski.jpg"}
+    ];
+
+    let cart = [];
+
+    function render() {
+        const market = document.getElementById('product-container');
+        const pop = document.getElementById('pop-container');
+        
+        const html = products.map(p => `
+            <div class="card">
+                <div class="p-img-box"><img src="${p.i}" onerror="this.src='https://via.placeholder.com/120?text=Ürün'"></div>
+                <div class="p-title">${p.n}</div>
+                <div style="font-weight:bold; margin:8px 0;">₺${p.p.toFixed(2)}</div>
+                <button class="btn-main" style="padding:10px; font-size:12px;" onclick="addToCart('${p.n}', ${p.p}, '${p.i}')">SEPETE EKLE</button>
+            </div>`).join('');
+            
+        market.innerHTML = html;
+        
+        const popHtml = products.slice(0, 5).map(p => `
+            <div class="card">
+                <div class="p-img-box"><img src="${p.i}" onerror="this.src='https://via.placeholder.com/120?text=Ürün'"></div>
+                <div class="p-title">${p.n}</div>
+                <div style="font-weight:bold; margin:8px 0;">₺${p.p.toFixed(2)}</div>
+                <button class="btn-main" style="padding:10px; font-size:12px;" onclick="addToCart('${p.n}', ${p.p}, '${p.i}')">SEPETE EKLE</button>
+            </div>`).join('');
+        pop.innerHTML = popHtml;
+    }
+
+    function addToCart(n, p, i) {
+        const ex = cart.find(x => x.n === n);
+        if(ex) ex.qty++; else cart.push({n, p, i, qty: 1});
+        updateUI();
+        const t = document.getElementById('toast'); t.innerText = n + " eklendi!"; t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    function changeQty(n, d) {
+        const item = cart.find(x => x.n === n);
+        if(item) { item.qty += d; if(item.qty <= 0) cart = cart.filter(x => x.n !== n); }
+        updateUI();
+    }
+
+    function updateUI() {
+        let count = 0; cart.forEach(x => count += x.qty);
+        document.getElementById('cart-count').innerText = count;
+        const list = document.getElementById('cart-list');
+        const priceBox = document.getElementById('price-box');
+        let subTotal = 0;
+        if(cart.length === 0) { list.innerHTML = "Sepet boş."; priceBox.style.display="none"; }
+        else {
+            list.innerHTML = cart.map(x => `
+                <div class="cart-item">
+                    <div class="cart-img-small"><img src="${x.i}"></div>
+                    <div class="cart-details"><strong>${x.n}</strong><br><small>₺${x.p}</small></div>
+                    <div class="cart-controls">
+                        <button class="qty-btn" onclick="changeQty('${x.n}', -1)">-</button>
+                        <span>${x.qty}</span>
+                        <button class="qty-btn" onclick="changeQty('${x.n}', 1)">+</button>
+                    </div>
+                    <button class="del-btn" onclick="changeQty('${x.n}', -${x.qty})">SİL</button>
+                </div>`).join('');
+            cart.forEach(x => subTotal += (x.p * x.qty));
+            const shipping = subTotal >= 750 ? 0 : 95;
+            document.getElementById('sub-total').innerText = "₺" + subTotal.toFixed(2);
+            document.getElementById('shipping-fee').innerText = shipping === 0 ? "BEDAVA" : "₺" + shipping;
+            document.getElementById('grand-total').innerText = "₺" + (subTotal + shipping).toFixed(2);
+            priceBox.style.display="block";
+            document.getElementById('s-detay').value = cart.map(x => `${x.n} (x${x.qty})`).join(', ');
+        }
+    }
+
+    function togglePay(s) {
+        document.getElementById('cart-view').style.display = s ? 'none' : 'block';
+        document.getElementById('pay-view').style.display = s ? 'block' : 'none';
+    }
+
+    document.getElementById('order-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const res = await fetch("https://formspree.io/f/xdapnakw", { method: 'POST', body: new FormData(e.target), headers: { 'Accept': 'application/json' } });
+        if(res.ok) { alert("Sipariş Alındı!"); cart = []; updateUI(); togglePay(false); showPage('home'); }
+    });
+
+    function preparePcbMail() {
+        const ad = document.getElementById('p-ad').value;
+        if(!ad) return alert("Lütfen adınızı girin.");
+        const adet = document.getElementById('p-adet').value;
+        const kat = document.getElementById('p-kat').value;
+        const not = document.getElementById('p-not').value;
+        
+        const subject = encodeURIComponent("PCB Teklif Talebi - " + ad);
+        const body = encodeURIComponent(`Müşteri: ${ad}\nAdet: ${adet}\nKatman: ${kat}\nNotlar: ${not}\n\n(Lütfen bu maile devrenizin resmini/gerber dosyasını eklemeyi unutmayın!)`);
+        
+        window.mailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=ortaklarpcb@gmail.com&su=${subject}&body=${body}`;
+        
+        document.getElementById('modal-bg').style.display = 'block';
+        document.getElementById('mail-modal').style.display = 'block';
+    }
+
+    function openGmail() {
+        window.open(window.mailUrl, '_blank');
+        document.getElementById('modal-bg').style.display = 'none';
+        document.getElementById('mail-modal').style.display = 'none';
+    }
+
+    function showPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+        document.getElementById(id).classList.add('active-page');
+        window.scrollTo(0,0);
+    }
+
+    window.onload = () => { render(); setTimeout(() => document.getElementById('loader').style.display='none', 3000); };
+</script>
+</body>
+</html>
