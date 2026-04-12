@@ -3,133 +3,232 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ortaklar PCB | Hoş Geldiniz</title>
+    <title>Ortaklar PCB | Teknik Tasarım Merkezi v60 Ultra Full Envanter</title>
     <style>
-        :root {
-            --neon-blue: #0088cc; /* Logondaki mavi tonu */
-            --dark-bg: #000000;
+        :root { 
+            --neon-blue: #0088cc; --dark-bg: #0b0f13; --nav-bg: #070a0d; 
+            --card-bg: #151b23; --text-main: #e1e8ed; --success: #27ae60; --danger: #e74c3c;
         }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: var(--dark-bg); color: var(--text-main); overflow-x: hidden; }
 
-        body { 
-            font-family: 'Segoe UI', sans-serif; 
-            margin: 0; 
-            background: var(--dark-bg); 
-            overflow: hidden; 
-        }
+        /* --- LOADER --- */
+        #loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: flex; justify-content: center; align-items: center; z-index: 10000; }
+        .loader-logo { width: 110px; height: 110px; border-radius: 50%; border: 2px solid var(--neon-blue); animation: logoPulse 2s infinite; background: none; object-fit: contain; }
+        @keyframes logoPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        
+        /* --- NAVİGASYON --- */
+        nav { background: var(--nav-bg); padding: 0 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0,136,204,0.3); position: sticky; top: 0; z-index: 100; height: 70px; }
+        .nav-left { display: flex; align-items: center; gap: 15px; }
+        .nav-logo-img { width: 45px; height: 45px; border-radius: 50%; border: 1px solid var(--neon-blue); }
+        .hamburger-menu { width: 30px; height: 20px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
+        .hamburger-menu span { display: block; height: 3px; width: 100%; background: var(--neon-blue); border-radius: 3px; }
+        .nav-center { flex-grow: 1; display: flex; justify-content: center; padding: 0 20px; }
+        .search-box { background: #070a0d; border: 1px solid var(--neon-blue); color: white; padding: 10px 20px; border-radius: 25px; outline: none; width: 100%; max-width: 500px; font-size: 14px; }
+        .nav-right { display: flex; align-items: center; gap: 15px; }
+        .cart-btn { background: none; border: 1px solid var(--neon-blue); color: var(--neon-blue); padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 13px; }
 
-        /* --- YÜKLEME EKRANI (PRELOADER) --- */
-        #loader {
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: #000;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            transition: opacity 0.8s ease;
-        }
+        /* --- SIDEBAR --- */
+        #side-menu { position: fixed; top: 0; left: -320px; width: 300px; height: 100%; background: var(--nav-bg); transition: 0.4s; z-index: 20000; padding-top: 60px; border-right: 1px solid var(--neon-blue); overflow-y: auto; }
+        #side-menu.open { left: 0; }
+        .menu-close { position: absolute; top: 20px; right: 20px; font-size: 24px; color: var(--danger); cursor: pointer; }
+        .menu-list { list-style: none; padding: 0; }
+        .menu-list li { border-bottom: 1px solid #1a1a1a; }
+        .menu-list a, .menu-list .accordion-btn { color: var(--text-main); text-decoration: none; font-weight: bold; font-size: 15px; padding: 15px 25px; cursor: pointer; display: block; width: 100%; box-sizing: border-box; border:none; background:none; text-align: left; }
+        .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; background: #050709; }
+        .accordion-content.show { max-height: 1500px; }
+        .sub-link { font-size: 13px !important; font-weight: normal !important; color: #aaa !important; padding: 10px 45px !important; border-bottom: 1px solid #0d1117 !important; }
 
-        /* Açılışta Logoyu Parlatarak Göster */
-        .loader-logo {
-            width: 150px;
-            height: 150px;
-            border-radius: 50%;
-            margin-bottom: 30px;
-            box-shadow: 0 0 20px var(--neon-blue);
-            animation: logoPulse 1.5s infinite ease-in-out;
-        }
+        /* --- PRODUCT GRID --- */
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; max-width: 1400px; margin: 0 auto; padding: 40px 20px; }
+        .card { background: var(--card-bg); padding: 20px; border-radius: 14px; border: 1px solid #222; text-align: center; transition: 0.4s; display: flex; flex-direction: column; justify-content: space-between; min-height: 350px; }
+        .card:hover { border-color: var(--neon-blue); transform: translateY(-7px); box-shadow: 0 0 20px rgba(0, 136, 204, 0.4); }
+        .p-img-box { width: 120px; height: 120px; background: #fff; margin: 0 auto 10px; border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .p-img-box img { width: 85%; height: 85%; object-fit: contain; }
+        .p-title { font-size: 13px; font-weight: bold; color: var(--neon-blue); min-height: 40px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; }
+        .p-price { font-size: 16px; font-weight: bold; color: #fff; margin-bottom: 15px; }
+        .btn-main { background: var(--success); color: white; border: none; padding: 12px; border-radius: 8px; width: 100%; font-weight: bold; cursor: pointer; transition: 0.3s; text-transform: uppercase; font-size: 12px; }
 
-        @keyframes logoPulse {
-            0%, 100% { transform: scale(1); opacity: 0.8; }
-            50% { transform: scale(1.05); opacity: 1; box-shadow: 0 0 40px var(--neon-blue); }
-        }
-
-        .scanner-container {
-            display: flex;
-            gap: 10px;
-        }
-
-        .led {
-            width: 14px; height: 14px;
-            background: #111;
-            border-radius: 50%;
-        }
-
-        /* Kara Şimşek Animasyonu */
-        @keyframes scanner {
-            0%, 100% { background: #111; box-shadow: none; }
-            50% { background: var(--neon-blue); box-shadow: 0 0 20px var(--neon-blue); }
-        }
-
-        .led:nth-child(1) { animation: scanner 1s infinite 0.0s; }
-        .led:nth-child(2) { animation: scanner 1s infinite 0.1s; }
-        .led:nth-child(3) { animation: scanner 1s infinite 0.2s; }
-        .led:nth-child(4) { animation: scanner 1s infinite 0.3s; }
-        .led:nth-child(5) { animation: scanner 1s infinite 0.4s; }
-
-        /* --- ANA SİTE İÇERİĞİ --- */
-        #main-site {
-            opacity: 0;
-            transition: opacity 1.2s ease;
-            color: white;
-            text-align: center;
-            padding-top: 100px;
-        }
-
-        .header-simple { border-bottom: 1px solid #333; padding: 20px; margin-bottom: 50px; }
+        .page { display: none; width: 100%; min-height: calc(100vh - 100px); box-sizing: border-box; }
+        .active-page { display: block !important; }
+        #home { padding: 40px 20px; text-align: center; }
+        .hero-title { font-size: 50px; color: var(--neon-blue); letter-spacing: 12px; margin: 0; }
+        .section-header { font-size: 24px; color: var(--neon-blue); margin: 40px 0 20px; border-bottom: 2px solid #222; display: inline-block; padding-bottom: 10px; text-transform: uppercase; }
+        .shipping-info-bar { background: #1a1f26; color: #ccc; font-size: 11px; text-align: center; padding: 5px 0; border-bottom: 1px solid var(--neon-blue); }
+        #toast { visibility: hidden; min-width: 250px; background-color: var(--success); color: #fff; text-align: center; border-radius: 8px; padding: 16px; position: fixed; z-index: 50000; right: 30px; top: 100px; font-weight: bold; transform: translateX(150%); transition: 0.4s; }
+        #toast.show { visibility: visible; transform: translateX(0); }
     </style>
 </head>
 <body>
 
-<div id="loader">
-    <img src="logo.png" alt="Ortaklar PCB" class="loader-logo">
-    
-    <div class="scanner-container">
-        <div class="led"></div>
-        <div class="led"></div>
-        <div class="led"></div>
-        <div class="led"></div>
-        <div class="led"></div>
+<div id="side-menu">
+    <div class="menu-close" onclick="toggleMenu()">✕</div>
+    <ul class="menu-list">
+        <li><a onclick="showPage('home'); toggleMenu();">🏠 ANASAYFA</a></li>
+        <li>
+            <div class="accordion-btn" onclick="toggleAccordion()">🛠 KOMPONENTLER ▼</div>
+            <div id="comp-accordion" class="accordion-content">
+                <a class="sub-link" onclick="filterCategory('direnç'); toggleMenu();">↳ Dirençler</a>
+                <a class="sub-link" onclick="filterCategory('kondansatör'); toggleMenu();">↳ Kondansatörler</a>
+                <a class="sub-link" onclick="filterCategory('diyot'); toggleMenu();">↳ Diyotlar</a>
+                <a class="sub-link" onclick="filterCategory('transistör'); toggleMenu();">↳ Transistör & MOSFET</a>
+                <a class="sub-link" onclick="filterCategory('regülatör'); toggleMenu();">↳ Voltaj Regülatörleri</a>
+                <a class="sub-link" onclick="filterCategory('arduino'); toggleMenu();">↳ Geliştirme Kartları</a>
+                <a class="sub-link" onclick="filterCategory('araç'); toggleMenu();">↳ El Aletleri & Ekipman</a>
+            </div>
+        </li>
+        <li><a onclick="showPage('pcb-page'); toggleMenu();">⚡ PCB TEKLİF AL</a></li>
+    </ul>
+</div>
+
+<div id="loader"><img src="logo.png" class="loader-logo"></div>
+<div id="toast"></div>
+<div class="shipping-info-bar">🚚 750 TL ÜZERİ SİPARİŞLERDE KARGO BEDAVA!</div>
+
+<nav>
+    <div class="nav-left">
+        <div class="hamburger-menu" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+        <div onclick="showPage('home')" style="cursor:pointer; display:flex; align-items:center; margin-left:15px;"><img src="logo.png" class="nav-logo-img"><span style="color:var(--neon-blue); font-weight:bold; margin-left:10px; font-size:18px;">ORTAKLAR PCB</span></div>
+    </div>
+    <div class="nav-center"><input type="text" id="mainSearch" class="search-box" placeholder="Ürün, değer veya ekipman ara..." oninput="filterProducts()"></div>
+    <div class="nav-right"><button class="cart-btn" onclick="showPage('cart-page')">🛒 (<span id="cart-count">0</span>)</button></div>
+</nav>
+
+<div id="home" class="page active-page">
+    <h1 class="hero-title">ANASAYFA</h1>
+    <div class="section-header">POPÜLER ÜRÜNLER</div>
+    <div id="pop-container" class="product-grid"></div> 
+    <button onclick="showPage('pcb-page')" style="background:var(--neon-blue); color:white; border:none; padding:15px 30px; border-radius:8px; font-weight:bold; cursor:pointer; margin-bottom:50px;">HEMEN TEKLİF AL</button>
+</div>
+
+<div id="market" class="page">
+    <h2 style="text-align:center; color:var(--neon-blue); padding-top:20px;" id="market-title">TÜM ÜRÜNLER</h2>
+    <div id="product-container" class="product-grid"></div>
+</div>
+
+<div id="cart-page" class="page">
+    <div style="max-width: 800px; margin: 30px auto; background: var(--card-bg); padding: 25px; border-radius: 18px; border: 1px solid var(--neon-blue);">
+        <h2>Sepetiniz</h2><div id="cart-list"></div>
+        <div id="price-box" style="display:none; margin-top:20px; border-top:1px solid #333; padding-top:15px;"><div id="grand-total" style="font-size:20px; color:var(--neon-blue); font-weight:bold; text-align:right;"></div></div>
     </div>
 </div>
 
-<div id="main-site">
-    <div class="header-simple">
-        <h1>ORTAKLAR PCB</h1>
-        <p>Mühendislik ve Elektronik Çözüm Ortağınız</p>
-    </div>
-    
-    <div style="display: flex; justify-content: center; gap: 20px;">
-        <div style="background: #111; padding: 40px; border: 1px solid var(--neon-blue); border-radius: 10px;">
-            <h3>PCB Üretim</h3>
-            <button>Teklif Al</button>
-        </div>
-        <div style="background: #111; padding: 40px; border: 1px solid var(--neon-blue); border-radius: 10px;">
-            <h3>Komponent Mağazası</h3>
-            <button>Ürünleri Gör</button>
-        </div>
+<div id="pcb-page" class="page">
+    <div style="max-width: 700px; margin: 40px auto; background: var(--card-bg); padding: 35px; border-radius: 20px; border: 1px solid var(--neon-blue); text-align:center;">
+        <h2 style="color:var(--neon-blue);">PCB Teklif Al</h2><button class="btn-main" style="background:var(--neon-blue); width:200px;">GMAİL İLE DEVAM ET</button>
     </div>
 </div>
 
 <script>
-    window.onload = function() {
-        const loader = document.getElementById('loader');
-        const mainSite = document.getElementById('main-site');
+    const products = [
+        // --- ARDUINO & MODÜLLER ---
+        {n: "Arduino Uno R3", p: 324.88, i: "arduino uno r3.jpeg", c: "arduino"},
+        {n: "ESP32 DevKit V1", p: 433.82, i: "esp.jpeg", c: "arduino"},
+        {n: "Arduino Nano V3", p: 282.74, i: "arduino nano.jpeg", c: "arduino"},
+        {n: "SG90 Servo Motor", p: 132.66, i: "sg90 servo.jpeg", c: "arduino"},
+        {n: "L298N Sürücü Kartı", p: 257.39, i: "l298n.jpeg", c: "arduino"},
 
-        // 3 saniye boyunca Kara Şimşek döner, sonra siteye girer
-        setTimeout(() => {
-            loader.style.opacity = "0";
-            mainSite.style.opacity = "1";
-            document.body.style.overflow = "auto";
-            
-            setTimeout(() => {
-                loader.style.display = "none";
-            }, 800);
-        }, 3000); 
-    };
+        // --- DİRENÇLER (20 ÇEŞİT) ---
+        {n: "1/4W 0 Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 10 Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 22 Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 47 Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 100 Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 150 Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 220 Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 330 Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 470 Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 680 Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 1k Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 2.2k Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 3.3k Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 4.7k Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 6.8k Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 10k Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 22k Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 47k Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 100k Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 1M Ohm Direnç", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+
+        // --- DİYOTLAR ---
+        {n: "1N4007 Standart Diyot", p: 7.50, i: "diode.jpeg", c: "diyot"},
+        {n: "1N4148 Hızlı Sinyal Diyotu", p: 6.00, i: "diode.jpeg", c: "diyot"},
+        {n: "1N5819 Schottky Diyot", p: 9.00, i: "diode.jpeg", c: "diyot"},
+        {n: "1N5408 Güç Diyotu 3A", p: 12.50, i: "diode.jpeg", c: "diyot"},
+        {n: "Zener Diyot 5.1V 1W", p: 8.00, i: "diode.jpeg", c: "diyot"},
+        {n: "MB10S Köprü Diyot SMD", p: 6.50, i: "diode.jpeg", c: "diyot"},
+
+        // --- TRANSİSTÖRLER & MOSFET ---
+        {n: "BC547 NPN Transistör", p: 15.00, i: "transistor.jpeg", c: "transistör"},
+        {n: "BC557 PNP Transistör", p: 15.00, i: "transistor.jpeg", c: "transistör"},
+        {n: "2N2222 NPN Transistör", p: 12.50, i: "transistor.jpeg", c: "transistör"},
+        {n: "IRFZ44N Güç MOSFET", p: 18.25, i: "mosfet.jpeg", c: "transistör"},
+        {n: "IRF3205 Yüksek Akım MOSFET", p: 28.00, i: "mosfet.jpeg", c: "transistör"},
+        {n: "TIP120 Darlington", p: 14.50, i: "transistor.jpeg", c: "transistör"},
+        {n: "BD139 Orta Güç NPN", p: 8.50, i: "transistor.jpeg", c: "transistör"},
+
+        // --- KONDANSATÖRLER ---
+        {n: "100uF 25V Elektrolitik", p: 8.50, i: "capacitor.jpeg", c: "kondansatör"},
+        {n: "1000uF 25V Elektrolitik", p: 12.00, i: "capacitor.jpeg", c: "kondansatör"},
+        {n: "22pF Seramik (10 Adet)", p: 6.00, i: "capacitor.jpeg", c: "kondansatör"},
+        {n: "100nF Seramik (10 Adet)", p: 6.00, i: "capacitor.jpeg", c: "kondansatör"},
+
+        // --- EL ALETLERİ & EKİPMAN (HİÇBİRİ ÇIKARILMADI) ---
+        {n: "L7805CV +5V Regülatör", p: 12.00, i: "regulator.jpeg", c: "regülatör"},
+        {n: "LM317 Ayarlanabilir Reg.", p: 15.50, i: "regulator.jpeg", c: "regülatör"},
+        {n: "Yan Keski 5 inch", p: 198.63, i: "yankeski.jpg", c: "araç"},
+        {n: "Lehim Teli 50gr", p: 149.75, i: "tel.jpg", c: "araç"},
+        {n: "Bakır Plaket 10x15", p: 75.76, i: "bakır plaket.jpeg", c: "araç"},
+        {n: "Breadboard Büyük Boy", p: 135.85, i: "breadboard.jpeg", c: "araç"}
+    ];
+
+    let cart = [];
+    function render() {
+        const market = document.getElementById('product-container');
+        const pop = document.getElementById('pop-container');
+        const cardHtml = (p) => `<div class="card" data-name="${p.n.toLowerCase()}" data-cat="${p.c}"><div class="p-img-box"><img src="${p.i}" onerror="this.src='https://via.placeholder.com/120?text=KOMPONENT'"></div><div class="p-title">${p.n}</div><div class="p-price">₺${p.p.toFixed(2)}</div><button class="btn-main" onclick="addToCart('${p.n}', ${p.p})">SEPETE EKLE</button></div>`;
+        market.innerHTML = products.map(p => cardHtml(p)).join('');
+        pop.innerHTML = products.slice(0, 5).map(p => cardHtml(p)).join('');
+    }
+
+    function toggleMenu() { document.getElementById('side-menu').classList.toggle('open'); }
+    function toggleAccordion() { document.getElementById('comp-accordion').classList.toggle('show'); }
+    function filterCategory(cat) { showPage('market'); document.getElementById('mainSearch').value = cat; filterProducts(); }
+
+    function filterProducts() {
+        const query = document.getElementById('mainSearch').value.toLowerCase();
+        const cards = document.querySelectorAll('#product-container .card');
+        if(query !== "") { showPage('market'); }
+        cards.forEach(card => {
+            const name = card.getAttribute('data-name');
+            const cat = card.getAttribute('data-cat');
+            card.style.display = (name.includes(query) || cat.includes(query)) ? 'flex' : 'none';
+        });
+    }
+
+    function addToCart(n, p) {
+        const ex = cart.find(x => x.n === n);
+        if(ex) ex.q++; else cart.push({n, p, q: 1});
+        updateCart();
+        const t = document.getElementById('toast'); t.innerText = n + " eklendi!"; t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    function updateCart() {
+        let total = 0; let count = 0;
+        const list = document.getElementById('cart-list');
+        list.innerHTML = cart.map(x => { total += x.p * x.q; count += x.q; return `<div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #222;"><span>${x.n} (x${x.q})</span><span>₺${(x.p*x.q).toFixed(2)}</span></div>`; }).join('');
+        document.getElementById('cart-count').innerText = count;
+        document.getElementById('price-box').style.display = count > 0 ? 'block' : 'none';
+        document.getElementById('grand-total').innerText = "Toplam: ₺" + total.toFixed(2);
+    }
+
+    function showPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+        document.getElementById(id).classList.add('active-page');
+        window.scrollTo(0,0);
+    }
+
+    window.onload = () => { render(); setTimeout(() => document.getElementById('loader').style.display='none', 2000); };
 </script>
-
 </body>
 </html>
