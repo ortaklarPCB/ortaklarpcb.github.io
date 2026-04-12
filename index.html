@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ortaklar PCB | Teknik Tasarım Merkezi v60</title>
+    <title>Ortaklar PCB | Teknik Tasarım Merkezi v60 Ultra Full</title>
     <style>
         :root { 
             --neon-blue: #0088cc; --dark-bg: #0b0f13; --nav-bg: #070a0d; 
@@ -11,270 +11,326 @@
         }
         body { font-family: 'Segoe UI', sans-serif; margin: 0; background: var(--dark-bg); color: var(--text-main); overflow-x: hidden; }
 
-        /* --- KARA ŞİMŞEK LOADER --- */
-        #loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 10000; transition: 0.8s; }
-        .loader-logo { width: 110px; height: 110px; border-radius: 50%; border: 2px solid var(--neon-blue); margin-bottom: 25px; box-shadow: 0 0 20px var(--neon-blue); animation: logoPulse 2s infinite; }
+        /* --- LOADER --- */
+        #loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; display: flex; justify-content: center; align-items: center; z-index: 10000; }
+        .loader-logo { width: 110px; height: 110px; border-radius: 50%; border: 2px solid var(--neon-blue); animation: logoPulse 2s infinite; background: none; object-fit: contain; }
         @keyframes logoPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-        .scanner-container { width: 280px; display: flex; gap: 8px; justify-content: center; }
-        .led { width: 12px; height: 12px; background: #1a1a1a; border-radius: 50%; animation: knightRider 2s infinite; }
-        @keyframes knightRider { 0%, 100% { background: #1a1a1a; } 10% { background: var(--neon-blue); box-shadow: 0 0 15px var(--neon-blue); } }
-        .led:nth-child(2) { animation-delay: 0.2s; } .led:nth-child(3) { animation-delay: 0.4s; } .led:nth-child(4) { animation-delay: 0.6s; }
-
-        /* --- TOAST --- */
-        #toast { visibility: hidden; min-width: 250px; background-color: var(--success); color: #fff; text-align: center; border-radius: 8px; padding: 16px; position: fixed; z-index: 50000; right: 30px; top: 100px; font-weight: bold; transform: translateX(150%); transition: 0.4s; }
-        #toast.show { visibility: visible; transform: translateX(0); }
-
-        nav { background: var(--nav-bg); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0,136,204,0.3); position: sticky; top: 0; z-index: 100; height: 70px; }
-        .nav-logo-img { width: 45px; height: 45px; border-radius: 50%; border: 1px solid var(--neon-blue); }
-        .nav-links button { background: none; border: none; color: white; cursor: pointer; font-weight: bold; font-size: 11px; margin-left: 12px; text-transform: uppercase; }
         
-        .shipping-info-bar { background: #1a1f26; color: #ccc; font-size: 11px; text-align: center; padding: 5px 0; letter-spacing: 1px; border-bottom: 1px solid var(--neon-blue); }
+        /* --- NAVİGASYON --- */
+        nav { background: var(--nav-bg); padding: 0 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0,136,204,0.3); position: sticky; top: 0; z-index: 100; height: 70px; }
+        .nav-left { display: flex; align-items: center; gap: 15px; }
+        .nav-logo-img { width: 45px; height: 45px; border-radius: 50%; border: 1px solid var(--neon-blue); }
+        .hamburger-menu { width: 30px; height: 20px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
+        .hamburger-menu span { display: block; height: 3px; width: 100%; background: var(--neon-blue); border-radius: 3px; }
+        .nav-center { flex-grow: 1; display: flex; justify-content: center; padding: 0 20px; }
+        .search-box { background: #070a0d; border: 1px solid var(--neon-blue); color: white; padding: 10px 20px; border-radius: 25px; outline: none; width: 100%; max-width: 500px; font-size: 14px; }
+        .nav-right { display: flex; align-items: center; gap: 15px; }
+        .cart-btn { background: none; border: 1px solid var(--neon-blue); color: var(--neon-blue); padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 13px; }
+
+        /* --- SIDEBAR --- */
+        #side-menu { position: fixed; top: 0; left: -320px; width: 300px; height: 100%; background: var(--nav-bg); transition: 0.4s; z-index: 20000; padding-top: 60px; border-right: 1px solid var(--neon-blue); overflow-y: auto; }
+        #side-menu.open { left: 0; }
+        .menu-close { position: absolute; top: 20px; right: 20px; font-size: 24px; color: var(--danger); cursor: pointer; }
+        .menu-list { list-style: none; padding: 0; }
+        .menu-list li { border-bottom: 1px solid #1a1a1a; }
+        .menu-list a, .menu-list .accordion-btn { color: var(--text-main); text-decoration: none; font-weight: bold; font-size: 15px; padding: 15px 25px; cursor: pointer; display: block; width: 100%; box-sizing: border-box; border:none; background:none; text-align: left; }
+        .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; background: #050709; }
+        .accordion-content.show { max-height: 10000px; }
+        .sub-link { font-size: 13px !important; font-weight: normal !important; color: #aaa !important; padding: 10px 45px !important; border-bottom: 1px solid #0d1117 !important; }
+
+        /* --- PRODUCT GRID --- */
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; max-width: 1400px; margin: 0 auto; padding: 20px 20px 60px; }
+        .card { background: var(--card-bg); padding: 20px; border-radius: 14px; border: 1px solid #222; text-align: center; transition: 0.4s; display: flex; flex-direction: column; justify-content: space-between; min-height: 350px; }
+        .card:hover { border-color: var(--neon-blue); transform: translateY(-7px); box-shadow: 0 0 20px rgba(0, 136, 204, 0.4); }
+        .p-img-box { width: 120px; height: 120px; background: #fff; margin: 0 auto 10px; border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .p-img-box img { width: 85%; height: 85%; object-fit: contain; }
+        .p-title { font-size: 13px; font-weight: bold; color: var(--neon-blue); min-height: 45px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; }
+        .p-price { font-size: 16px; font-weight: bold; color: #fff; margin-bottom: 15px; }
+        .btn-main { background: var(--success); color: white; border: none; padding: 12px; border-radius: 8px; width: 100%; font-weight: bold; cursor: pointer; transition: 0.3s; text-transform: uppercase; font-size: 12px; }
+
+        /* --- CART STYLES --- */
+        .cart-item { display: flex; align-items: center; gap: 15px; padding: 15px; border-bottom: 1px solid #222; background: #1a1f26; margin-bottom: 10px; border-radius: 10px; }
+        .cart-item-img { width: 60px; height: 60px; background: white; border-radius: 5px; padding: 2px; object-fit: contain; }
+        .cart-item-info { flex-grow: 1; }
+        .cart-item-name { font-size: 14px; font-weight: bold; color: var(--neon-blue); }
+        .cart-item-price { font-size: 13px; color: #fff; }
+        .qty-controls { display: flex; align-items: center; gap: 10px; margin-top: 5px; }
+        .qty-btn { background: #333; color: white; border: none; width: 25px; height: 25px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .qty-btn:hover { background: var(--neon-blue); }
+        .delete-btn { background: var(--danger); color: white; border: none; padding: 8px; border-radius: 5px; cursor: pointer; font-size: 12px; }
 
         .page { display: none; width: 100%; min-height: calc(100vh - 100px); box-sizing: border-box; }
         .active-page { display: block !important; }
+        #home { padding: 40px 20px; text-align: center; }
+        .hero-title { font-size: 50px; color: var(--neon-blue); letter-spacing: 12px; margin: 0; }
+        .section-header { font-size: 24px; color: var(--neon-blue); margin: 40px 0 20px; border-bottom: 2px solid #222; display: inline-block; padding-bottom: 10px; text-transform: uppercase; }
+        .shipping-info-bar { background: #1a1f26; color: #ccc; font-size: 11px; text-align: center; padding: 5px 0; border-bottom: 1px solid var(--neon-blue); }
+        #toast { visibility: hidden; min-width: 250px; background-color: var(--success); color: #fff; text-align: center; border-radius: 8px; padding: 16px; position: fixed; z-index: 50000; right: 30px; top: 100px; font-weight: bold; transform: translateX(150%); transition: 0.4s; }
+        #toast.show { visibility: visible; transform: translateX(0); }
 
-        #home { background-image: linear-gradient(rgba(11, 15, 19, 0.92), rgba(11, 15, 19, 0.92)), url('devre-arka-plan.jpg'); background-size: cover; background-position: center; background-attachment: fixed; padding: 40px 20px; text-align: center; }
-        .hero-title { font-size: 50px; color: var(--neon-blue); letter-spacing: 12px; text-shadow: 0 0 25px var(--neon-blue); margin: 0; }
-        .section-header { font-size: 24px; color: var(--neon-blue); margin: 40px 0 20px; border-bottom: 2px solid #222; display: inline-block; padding-bottom: 10px; text-transform: uppercase; letter-spacing: 2px; }
-
-        /* --- PRODUCT GRID --- */
-        .product-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; max-width: 1400px; margin: 0 auto; padding: 20px; }
-        .card { background: var(--card-bg); padding: 15px; border-radius: 14px; border: 1px solid #222; text-align: center; transition: 0.4s; }
-        .card:hover { border-color: var(--neon-blue); transform: translateY(-7px); }
-        .p-img-box { width: 120px; height: 120px; background: #fff; margin: 0 auto 10px; border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-        .p-img-box img { width: 100%; height: 100%; object-fit: contain; padding: 5px; }
-        .p-title { font-size: 13px; font-weight: bold; color: var(--neon-blue); min-height: 35px; display: flex; align-items: center; justify-content: center; }
-
-        /* --- SEPET --- */
-        .cart-container { max-width: 800px; margin: 30px auto; background: var(--card-bg); padding: 25px; border-radius: 18px; border: 1px solid var(--neon-blue); }
-        .cart-item { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #333; padding: 15px 0; gap: 15px; }
-        .cart-img-small { width: 60px; height: 60px; background: #fff; border-radius: 5px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-        .cart-img-small img { width: 100%; height: 100%; object-fit: contain; }
-        .cart-controls { display: flex; align-items: center; gap: 10px; }
-        .qty-btn { background: #2c3e50; color: white; border: none; width: 30px; height: 30px; border-radius: 5px; cursor: pointer; }
-        .del-btn { background: var(--danger); border: none; padding: 8px 12px; border-radius: 5px; color: white; cursor: pointer; font-weight: bold; }
-
-        .form-container { max-width: 700px; margin: 40px auto; background: var(--card-bg); padding: 35px; border-radius: 20px; border: 1px solid var(--neon-blue); }
-        input, select, textarea { width: 100%; padding: 12px; margin: 8px 0; background: #070a0d; border: 1px solid #333; color: white; border-radius: 7px; box-sizing: border-box; }
-        .btn-main { background: var(--success); color: white; border: none; padding: 16px; border-radius: 9px; width: 100%; font-weight: bold; cursor: pointer; font-size: 16px; transition: 0.3s; }
-        
-        /* MODAL */
-        #mail-modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90%; max-width: 400px; background: #151b23; border: 2px solid var(--neon-blue); z-index: 30000; padding: 30px; border-radius: 20px; text-align: center; box-shadow: 0 0 100px #000; }
-        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 29999; }
-
-        @media (max-width: 1100px) { .product-grid { grid-template-columns: repeat(3, 1fr); } }
-        @media (max-width: 768px) { .product-grid { grid-template-columns: repeat(2, 1fr); } }
+        .btn-wp { background: #25D366; color: white; border: none; padding: 15px; border-radius: 8px; width: 100%; font-weight: bold; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; margin-top: 15px; }
+        .btn-wp:hover { background: #128C7E; transform: scale(1.02); }
+        .pcb-form input, .pcb-form select, .pcb-form textarea { width: 100%; padding: 12px; margin: 10px 0; background: #0b0f13; border: 1px solid #333; color: white; border-radius: 8px; font-family: inherit; box-sizing: border-box; }
     </style>
 </head>
 <body>
 
-<div id="loader"><img src="logo.png" class="loader-logo"><div class="scanner-container"><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div></div></div>
+<div id="side-menu">
+    <div class="menu-close" onclick="toggleMenu()">✕</div>
+    <ul class="menu-list">
+        <li><a onclick="showPage('home'); toggleMenu();">🏠 ANASAYFA</a></li>
+        <li><a onclick="showPage('market'); filterCategory(''); toggleMenu();">📦 TÜM ÜRÜNLER</a></li>
+        <li>
+            <div class="accordion-btn" onclick="toggleAccordion()">🛠 KATEGORİLER ▼</div>
+            <div id="comp-accordion" class="accordion-content">
+                <a class="sub-link" onclick="filterCategory('ovivo'); toggleMenu();">↳ Ovivo Elektrik Serisi</a>
+                <a class="sub-link" onclick="filterCategory('viko'); toggleMenu();">↳ Viko Elektrik Serisi</a>
+                <a class="sub-link" onclick="filterCategory('direnç'); toggleMenu();">↳ Dirençler (20 Çeşit)</a>
+                <a class="sub-link" onclick="filterCategory('sensör'); toggleMenu();">↳ Sensör & Güç</a>
+                <a class="sub-link" onclick="filterCategory('bağlantı'); toggleMenu();">↳ Jumper & Kablolama</a>
+                <a class="sub-link" onclick="filterCategory('araç'); toggleMenu();">↳ Lehim & El Aletleri</a>
+                <a class="sub-link" onclick="filterCategory('motor'); toggleMenu();">↳ Motor & Hareket</a>
+                <a class="sub-link" onclick="filterCategory('ekran'); toggleMenu();">↳ Ekranlar</a>
+                <a class="sub-link" onclick="filterCategory('arduino'); toggleMenu();">↳ Arduino Modülleri</a>
+            </div>
+        </li>
+        <li><a onclick="showPage('pcb-page'); toggleMenu();">⚡ PCB TEKLİF AL</a></li>
+    </ul>
+</div>
+
+<div id="loader"><img src="logo.png" class="loader-logo"></div>
 <div id="toast"></div>
 <div class="shipping-info-bar">🚚 750 TL ÜZERİ SİPARİŞLERDE KARGO BEDAVA!</div>
 
 <nav>
-    <div onclick="showPage('home')" style="cursor:pointer; display:flex; align-items:center;"><img src="logo.png" class="nav-logo-img"><span style="color:var(--neon-blue); font-weight:bold; margin-left:12px; font-size:18px;">ORTAKLAR PCB</span></div>
-    <div class="nav-links">
-        <button onclick="showPage('home')">Anasayfa</button>
-        <button onclick="showPage('market')">Ürünler</button>
-        <button onclick="showPage('cart-page')">🛒 (<span id="cart-count">0</span>)</button>
-        <button onclick="showPage('pcb-page')" style="background:var(--neon-blue); padding:10px 16px; border-radius:7px;">PCB TEKLİF</button>
+    <div class="nav-left">
+        <div class="hamburger-menu" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+        <div onclick="showPage('home')" style="cursor:pointer; display:flex; align-items:center; margin-left:15px;"><img src="logo.png" class="nav-logo-img"><span style="color:var(--neon-blue); font-weight:bold; margin-left:10px; font-size:18px;">ORTAKLAR PCB</span></div>
     </div>
+    <div class="nav-center"><input type="text" id="mainSearch" class="search-box" placeholder="Ürün, marka, sensör, kablo ara..." oninput="filterProducts()"></div>
+    <div class="nav-right"><button class="cart-btn" onclick="showPage('cart-page')">🛒 (<span id="cart-count">0</span>)</button></div>
 </nav>
-
-<div id="modal-bg" class="overlay"></div>
-<div id="mail-modal">
-    <h2 style="color:var(--neon-blue);">🚀 Gmail Hazır!</h2>
-    <p>Gmail açıldığında lütfen <b>devrenizin resmini</b> mailinize eklemeyi unutmayın.</p>
-    <button class="btn-main" onclick="openGmail()">TAMAM, GİT</button>
-</div>
 
 <div id="home" class="page active-page">
     <h1 class="hero-title">ANASAYFA</h1>
-    <p style="color: #aaa; font-style: italic; margin-top: 20px;">"Mühendislik sınır tanımaz; biz hayallerinizi bakıra, projelerinizi gerçeğe dönüştürmek için buradayız."</p>
-    <div style="font-size: 13px; color: var(--success); font-weight: bold; text-transform: uppercase; letter-spacing: 1px; margin: 15px 0;">KARGO AVANTAJI: 750 TL ÜZERİ ÜCRETSİZ</div>
-    
     <div class="section-header">POPÜLER ÜRÜNLER</div>
     <div id="pop-container" class="product-grid"></div> 
-    
-    <div class="section-header">PCB TASARIM EKLE</div>
-    <p style="max-width: 800px; margin: 0 auto 20px; color: #ccc; font-size: 15px; line-height: 1.5;">Tasarımını yaptığınız elektronik devreleri profesyonel baskı kalitesiyle hayata geçirin. Şemanızı gönderin, mermi gibi üretelim.</p>
-    
-    <button class="btn-main" style="max-width:300px; background:var(--neon-blue); margin:0 auto; display:block;" onclick="showPage('pcb-page')">HEMEN TEKLİF AL</button>
+    <button onclick="showPage('market')" style="background:var(--neon-blue); color:white; border:none; padding:15px 30px; border-radius:8px; font-weight:bold; cursor:pointer; margin: 20px 0;">TÜM ÜRÜNLERİ GÖR</button>
 </div>
 
 <div id="market" class="page">
-    <h2 style="text-align:center; color:var(--neon-blue); padding-top:20px;">TÜM ÜRÜNLER</h2>
+    <h2 style="text-align:center; color:var(--neon-blue); padding-top:20px;" id="market-title">TÜM ÜRÜNLER</h2>
     <div id="product-container" class="product-grid"></div>
 </div>
 
 <div id="cart-page" class="page">
-    <div class="cart-container">
-        <div id="cart-view">
-            <h2>Alışveriş Sepetiniz</h2>
-            <div id="cart-list">Henüz ürün eklemediniz.</div>
-            <div id="price-box" style="display:none; margin-top:20px; background:rgba(0,0,0,0.2); padding:15px; border-radius:10px;">
-                <div style="display:flex; justify-content:space-between;"><span>Ara Toplam:</span> <span id="sub-total">₺0</span></div>
-                <div style="display:flex; justify-content:space-between;"><span>Kargo Ücreti:</span> <span id="shipping-fee">₺0</span></div>
-                <div style="display:flex; justify-content:space-between; font-weight:bold; color:var(--neon-blue); font-size:18px; margin-top:10px; border-top:1px solid #444; padding-top:10px;">
-                    <span>Genel Toplam:</span> <span id="grand-total">₺0</span>
-                </div>
-                <button class="btn-main" style="margin-top:20px; background:var(--neon-blue);" onclick="togglePay(true)">ÖDEMEYE GEÇ</button>
-            </div>
-        </div>
-        <div id="pay-view" style="display:none;">
-            <h2>Teslimat Bilgileri</h2>
-            <form id="order-form">
-                <input type="text" name="Müşteri" placeholder="Ad Soyad" required>
-                <input type="tel" name="Telefon" placeholder="Telefon Numarası" required>
-                <textarea name="Adres" placeholder="Açık Adres" rows="3" required></textarea>
-                <textarea name="Sipariş_Detayı" id="s-detay" style="display:none;"></textarea>
-                <div style="background:#070a0d; border:1px dashed var(--success); padding:15px; text-align:center; color:var(--success); margin:15px 0;">Ödeme: Banka Havalesi / IBAN TR00 0000 0000 0000 0000 0000 00</div>
-                <button type="submit" class="btn-main">SİPARİŞİ ONAYLA</button>
-            </form>
-            <button style="background:none; border:none; color:#888; width:100%; margin-top:10px; cursor:pointer;" onclick="togglePay(false)">← Sepete Geri Dön</button>
+    <div style="max-width: 800px; margin: 30px auto; background: var(--card-bg); padding: 25px; border-radius: 18px; border: 1px solid var(--neon-blue);">
+        <h2>Sepetiniz</h2><div id="cart-list"></div>
+        <div id="price-box" style="display:none; margin-top:20px; border-top:1px solid #333; padding-top:15px;">
+            <div id="grand-total" style="font-size:24px; color:var(--neon-blue); font-weight:bold; text-align:right;"></div>
+            <button class="btn-wp" onclick="sendOrderWhatsApp()">🟢 SİPARİŞİ WHATSAPP İLE TAMAMLA</button>
         </div>
     </div>
 </div>
 
 <div id="pcb-page" class="page">
-    <div class="form-container">
-        <h2 style="color:var(--neon-blue); text-align:center;">PCB Teklif Al</h2>
-        <p style="text-align:center; color:#aaa; font-size:13px; margin-bottom:20px;">Lütfen devrenizin resmini mail ile paylaşın.</p>
-        <input type="text" id="p-ad" placeholder="Ad Soyad">
-        <div style="display:flex; gap:10px;">
-            <input type="number" id="p-adet" placeholder="Adet">
-            <select id="p-kat"><option>1 Katman</option><option>2 Katman</option></select>
+    <div style="max-width: 600px; margin: 40px auto; background: var(--card-bg); padding: 30px; border-radius: 20px; border: 1px solid var(--neon-blue);">
+        <h2 style="color:var(--neon-blue); text-align:center;">⚡ HIZLI PCB TEKLİFİ</h2>
+        <div class="pcb-form">
+            <input type="text" id="pcb-ad" placeholder="Ad Soyad">
+            <input type="text" id="pcb-olcu" placeholder="PCB Ölçüleri">
+            <select id="pcb-adet"><option>5 Adet</option><option>10 Adet</option><option>20 Adet</option><option>50+ Adet</option></select>
+            <textarea id="pcb-not" placeholder="Ekstra notlar (Renk, Katman vb.)..." rows="4"></textarea>
+            <button class="btn-wp" onclick="sendPCBMail()">🟢 WHATSAPP İLE TEKLİF AL</button>
         </div>
-        <textarea id="p-not" placeholder="Teknik detaylar..." rows="5"></textarea>
-        <button class="btn-main" style="background:var(--neon-blue); margin-top:10px;" onclick="preparePcbMail()">GMAİL İLE TEKLİF AL</button>
     </div>
 </div>
 
 <script>
     const products = [
-        {n: "Arduino Uno R3", p: 324.88, i: "arduino uno r3.jpeg"},
-        {n: "ESP32 DevKit", p: 433.82, i: "esp.jpeg"},
-        {n: "Arduino Nano", p: 282.74, i: "arduino nano.jpeg"},
-        {n: "SG90 Servo", p: 132.66, i: "sg90 servo.jpeg"},
-        {n: "L298N Sürücü", p: 257.39, i: "l298n.jpeg"},
-        {n: "HC-SR04 Mesafe", p: 124.71, i: "hcsr04.jpeg"},
-        {n: "Bakır Plaket 10x15", p: 75.76, i: "bakır plaket.jpeg"},
-        {n: "Bakır Plaket 20x30", p: 170.45, i: "bakır plaket.jpeg"},
-        {n: "Jumper Kablo E-E", p: 99.90, i: "jumper erkek.jpeg"},
-        {n: "Jumper Kablo E-D", p: 99.90, i: "jumper erkek dişi.jpeg"},
-        {n: "9V Pil Başlığı", p: 12.99, i: "pil başlığı.jpeg"},
-        {n: "Breadboard Büyük", p: 135.85, i: "breadboard.jpeg"},
-        {n: "RGB LED (4 Pin)", p: 12.33, i: "rgb led.jpeg"},
-        {n: "Kırmızı LED (10lu)", p: 7.5, i: "kırmızı led.jpeg"},
-        {n: "Mavi LED (10lu)", p: 7.5, i: "mavi led.jpeg"},
-        {n: "DHT11 Isı Nem", p: 103.86, i: "dht11.jpeg"},
-        {n: "5V Röle Kartı", p: 107.42, i: "5v role.jpg"},
-        {n: "Buzzer 5V", p: 53.47, i: "buzzer.jpeg"},
-        {n: "Lehim Teli 50gr", p: 149.75, i: "tel.jpg"},
-        {n: "Yan Keski 5 inch", p: 198.63, i: "yankeski.jpg"}
+        // --- POPÜLER ---
+        {n: "Arduino Uno R3", p: 285.00, i: "arduino uno r3.jpeg", c: "arduino"},
+        {n: "ESP32 DevKit V1", p: 275.00, i: "esp.jpeg", c: "arduino"},
+        {n: "HC-SR04 Mesafe Sensörü", p: 75.00, i: "hc-sr04.jpeg", c: "sensör"},
+        {n: "Yan Keski 5 inch", p: 125.00, i: "yankeski.jpg", c: "araç"},
+        {n: "Havya 60W Kalem", p: 375.00, i: "havya.jpeg", c: "araç"},
+
+        // --- OVIVO FULL BEYAZ SERİ ---
+        {n: "Ovivo Grano Sıva Altı Beyaz Anahtar", p: 80.00, i: "ovivo sa anahtar.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Sıva Altı Beyaz Priz (Topraklı)", p: 80.00, i: "ovivo sa priz.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Sıva Altı Beyaz Komütatör", p: 80.00, i: "ovivo sa çift.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Sıva Altı Beyaz Vavien", p: 80.00, i: "ovivo sa v.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Sıva Altı Beyaz Kapaklı Priz", p: 80.00, i: "ovivo sa kapaklı.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Sıva Üstü Beyaz Anahtar", p: 80.00, i: "ovivo sü anahtar.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Sıva Üstü Beyaz Priz", p: 80.00, i: "ovivo sü priz.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Sıva Üstü Beyaz Komütatör", p: 80.00, i: "ovivo sü çift.jpeg", c: "ovivo"},
+
+        // --- OVIVO FÜME SERİ ---
+        {n: "Ovivo Grano Sıva Altı Füme Anahtar", p: 95.00, i: "ovivo füme anahtar.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Sıva Altı Füme Priz", p: 95.00, i: "ovivo füme priz.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Sıva Altı Füme Komütatör", p: 95.00, i: "ovivo füme çift.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Sıva Altı Füme Vavien", p: 95.00, i: "ovivo füme vavien.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Sıva Altı Füme Kapaklı Priz", p: 95.00, i: "ovivo füme kapaklı.jpeg", c: "ovivo"},
+
+        // --- OVIVO METALİK SİYAH SERİ ---
+        {n: "Ovivo Grano Sıva Altı Metalik Siyah Anahtar", p: 95.00, i: "ovivo metalik anahtar.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Sıva Altı Metalik Siyah Priz", p: 95.00, i: "ovivo metalik priz.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Sıva Altı Metalik Siyah Komütatör", p: 95.00, i: "ovivo metalik çift.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Sıva Altı Metalik Siyah Vavien", p: 95.00, i: "ovivo metalik vavien.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Sıva Altı Metalik Siyah Kapaklı Priz", p: 95.00, i: "ovivo metalik kapaklı.jpeg", c: "ovivo"},
+
+        // --- OVIVO ÖZEL GRUP ---
+        {n: "Ovivo Grano Beyaz Telefon Prizi", p: 100.00, i: "ovivo beyaz tel.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Beyaz Anten Prizi", p: 100.00, i: "ovivo beyaz anten.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Füme Telefon Prizi", p: 100.00, i: "ovivo füme tel.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Füme Anten Prizi", p: 100.00, i: "ovivo füme anten.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Metalik Siyah Telefon Prizi", p: 100.00, i: "ovivo metalik tel.jpeg", c: "ovivo"},
+        {n: "Ovivo Grano Metalik Siyah Anten Prizi", p: 100.00, i: "ovivo metalik anten.jpeg", c: "ovivo"},
+
+        // --- VIKO FULL SERİ ---
+        {n: "Viko Kare Sıva Altı Beyaz Anahtar", p: 100.00, i: "viko sa anahtar.jpeg", c: "viko"},
+        {n: "Viko Kare Sıva Altı Beyaz Priz", p: 100.00, i: "viko sa priz.jpeg", c: "viko"},
+        {n: "Viko Kare Sıva Altı Beyaz Komütatör", p: 100.00, i: "viko sa çift.jpeg", c: "viko"},
+        {n: "Viko Kare Sıva Altı Beyaz Vavien", p: 100.00, i: "viko sa vavien.jpeg", c: "viko"},
+        {n: "Viko Sıva Üstü Beyaz Anahtar", p: 100.00, i: "viko sü anahtar.jpeg", c: "viko"},
+        {n: "Viko Sıva Üstü Beyaz Priz", p: 100.00, i: "viko sü priz.jpeg", c: "viko"},
+        {n: "Viko Sıva Üstü Beyaz Komütatör", p: 100.00, i: "viko sü çift.jpeg", c: "viko"},
+        {n: "Viko Kare Sıva Altı Anten Prizi", p: 175.00, i: "viko anten.jpeg", c: "viko"},
+        {n: "Viko Kare Sıva Altı Telefon Prizi", p: 175.00, i: "viko tel.jpeg", c: "viko"},
+        {n: "Viko Kare Sıva Altı Kapaklı Priz", p: 100.00, i: "viko kapaklı.jpeg", c: "viko"},
+        {n: "Viko Erkek Fiş (Topraklı)", p: 55.00, i: "viko e fiş.jpg", c: "viko"},
+        {n: "Viko Dişi Fiş (Topraklı)", p: 55.00, i: "viko d fiş.jpg", c: "viko"},
+        {n: "Topraksız Fiş", p: 35.00, i: "topraksız fiş.jpg", c: "viko"},
+
+        // --- ELEKTRİK & ARAÇ GEREÇ ---
+        {n: "Kontrol Kalemi (Işıklı)", p: 65.00, i: "kalem.jpeg", c: "elektrik"},
+        {n: "Multimetre", p: 542.85, i: "multimetre.jpg", c: "araç"},
+        {n: "Lehim Pastası soldex 50gr", p: 150.00, i: "pasta.jpeg", c: "araç"},
+        {n: "Lehim Teli 50gr", p: 125.00, i: "tel.jpg", c: "araç"},
+        {n: "Bakır Plaket 10x15 Tek Yüz", p: 35.00, i: "bakır plaket.jpeg", c: "araç"},
+        {n: "Bakır Plaket 20x30 Tek Yüz", p: 125.00, i: "bakır plaket.jpeg", c: "araç"},
+        {n: "Elektrik Bandı Siyah", p: 35.00, i: "tape.jpeg", c: "elektrik"},
+        {n: "Elektrik Bandı Kırmızı", p: 35.00, i: "tape k.jpeg", c: "elektrik"},
+        {n: "Elektrik Bandı Sarı", p: 35.00, i: "tape s.jpeg", c: "elektrik"},
+        {n: "Elektrik Bandı Beyaz", p: 35.00, i: "tape b.jpeg", c: "elektrik"},
+        {n: "Elektrik Bandı Yeşil", p: 35.00, i: "tape y.jpeg", c: "elektrik"},
+        {n: "Çift Taraflı Bant 2mt", p: 35.50, i: "tape ç.jpeg", c: "elektrik"},
+
+        // --- SENSÖR & GÜÇ GRUBU ---
+        {n: "DHT11 Isı ve Nem Sensörü", p: 65.00, i: "dht11.jpeg", c: "sensör"},
+        {n: "LDR Işık Sensörü 5mm ", p: 7.00, i: "ldr.jpeg", c: "sensör"},
+        {n: "LDR Işık Sensörü 10mm ", p: 35.00, i: "ldr.jpeg", c: "sensör"},
+        {n: "Toprak Nem Sensörü", p: 35.00, i: "toprak.jpeg", c: "sensör"},
+        {n: "PIR Hareket Sensörü", p: 75.00, i: "pir.jpeg", c: "sensör"},
+        {n: "Aktif Buzzer 5V", p: 25.00, i: "buzzer.jpeg", c: "sensör"},
+      
+        
+
+        // --- DİRENÇLER (TAM LİSTE 20 ÇEŞİT) ---
+        {n: "1/4W 0 Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 10 Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 22 Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 47 Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 100 Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 150 Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 220 Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 330 Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 470 Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 680 Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 1k Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 2.2k Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 3.3k Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 4.7k Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 6.8k Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 10k Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 22k Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 47k Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 100k Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+        {n: "1/4W 1M Ohm Direnç (10 Adet)", p: 5.00, i: "resistor.jpeg", c: "direnç"},
+
+        // --- KABLOLAMA & EKRAN & MOTOR ---
+        {n: "Erkek-Erkek Jumper (40 Adet)", p: 65.00, i: "jumper erkek.jpeg", c: "bağlantı"},
+        {n: "Erkek-Dişi Jumper (40 Adet)", p: 65.00, i: "jumper erkek dişi.jpeg", c: "bağlantı"},
+        {n: "Dişi-Dişi Jumper (40 Adet)", p: 65.00, i: "jumper erkek.jpeg", c: "bağlantı"},
+        {n: "OLED Ekran 0.96 inç I2C", p: 235.00, i: "oled.jpeg", c: "ekran"},
+        {n: "16x2 Karakter LCD", p: 75.00, i: "display.jpeg", c: "ekran"},
+        {n: "MG995 Metal Dişli Servo", p: 205.00, i: "motor.jpeg", c: "motor"},
+        {n: "SG90 Servo Motor", p: 60.00, i: "sg90 servo.jpeg", c: "motor"},
+        {n: "1N4007 Diyot", p: 7.50, i: "diode.jpeg", c: "diyot"},
+        {n: "BC547 Transistör", p: 15.00, i: "transistor.jpeg", c: "transistör"},
+        {n: "IRFZ44N Güç MOSFET", p: 30.00, i: "mosfet.jpg", c: "transistör"}
     ];
 
     let cart = [];
+    let telefonNumarasi = "905316557201"; // NUMARANI BURAYA YAZ!
 
     function render() {
         const market = document.getElementById('product-container');
         const pop = document.getElementById('pop-container');
-        
-        const html = products.map(p => `
-            <div class="card">
-                <div class="p-img-box"><img src="${p.i}" onerror="this.src='https://via.placeholder.com/120?text=Ürün'"></div>
-                <div class="p-title">${p.n}</div>
-                <div style="font-weight:bold; margin:8px 0;">₺${p.p.toFixed(2)}</div>
-                <button class="btn-main" style="padding:10px; font-size:12px;" onclick="addToCart('${p.n}', ${p.p}, '${p.i}')">SEPETE EKLE</button>
-            </div>`).join('');
-            
-        market.innerHTML = html;
-        
-        const popHtml = products.slice(0, 5).map(p => `
-            <div class="card">
-                <div class="p-img-box"><img src="${p.i}" onerror="this.src='https://via.placeholder.com/120?text=Ürün'"></div>
-                <div class="p-title">${p.n}</div>
-                <div style="font-weight:bold; margin:8px 0;">₺${p.p.toFixed(2)}</div>
-                <button class="btn-main" style="padding:10px; font-size:12px;" onclick="addToCart('${p.n}', ${p.p}, '${p.i}')">SEPETE EKLE</button>
-            </div>`).join('');
-        pop.innerHTML = popHtml;
+        const cardHtml = (p) => `<div class="card" data-name="${p.n.toLowerCase()}" data-cat="${p.c}"><div class="p-img-box"><img src="${p.i}" onerror="this.src='https://via.placeholder.com/120?text=ÜRÜN'"></div><div class="p-title">${p.n}</div><div class="p-price">₺${p.p.toFixed(2)}</div><button class="btn-main" onclick="addToCart('${p.n}', ${p.p}, '${p.i}')">SEPETE EKLE</button></div>`;
+        market.innerHTML = products.map(p => cardHtml(p)).join('');
+        pop.innerHTML = products.slice(0, 5).map(p => cardHtml(p)).join('');
+    }
+
+    function toggleMenu() { document.getElementById('side-menu').classList.toggle('open'); }
+    function toggleAccordion() { document.getElementById('comp-accordion').classList.toggle('show'); }
+    function filterCategory(cat) { showPage('market'); document.getElementById('mainSearch').value = cat; filterProducts(); }
+
+    function filterProducts() {
+        const query = document.getElementById('mainSearch').value.toLowerCase();
+        const cards = document.querySelectorAll('#product-container .card');
+        if(query !== "") showPage('market');
+        cards.forEach(card => {
+            const name = card.getAttribute('data-name');
+            const cat = card.getAttribute('data-cat');
+            card.style.display = (name.includes(query) || cat.includes(query)) ? 'flex' : 'none';
+        });
     }
 
     function addToCart(n, p, i) {
         const ex = cart.find(x => x.n === n);
-        if(ex) ex.qty++; else cart.push({n, p, i, qty: 1});
-        updateUI();
+        if(ex) ex.q++; else cart.push({n, p, i, q: 1});
+        updateCart();
         const t = document.getElementById('toast'); t.innerText = n + " eklendi!"; t.classList.add('show');
         setTimeout(() => t.classList.remove('show'), 2000);
     }
 
-    function changeQty(n, d) {
+    function changeQty(n, delta) {
         const item = cart.find(x => x.n === n);
-        if(item) { item.qty += d; if(item.qty <= 0) cart = cart.filter(x => x.n !== n); }
-        updateUI();
+        if(item) {
+            item.q += delta;
+            if(item.q <= 0) cart = cart.filter(x => x.n !== n);
+        }
+        updateCart();
     }
 
-    function updateUI() {
-        let count = 0; cart.forEach(x => count += x.qty);
-        document.getElementById('cart-count').innerText = count;
+    function removeItem(n) {
+        cart = cart.filter(x => x.n !== n);
+        updateCart();
+    }
+
+    function updateCart() {
+        let total = 0; let count = 0;
         const list = document.getElementById('cart-list');
-        const priceBox = document.getElementById('price-box');
-        let subTotal = 0;
-        if(cart.length === 0) { list.innerHTML = "Sepet boş."; priceBox.style.display="none"; }
-        else {
-            list.innerHTML = cart.map(x => `
-                <div class="cart-item">
-                    <div class="cart-img-small"><img src="${x.i}"></div>
-                    <div class="cart-details"><strong>${x.n}</strong><br><small>₺${x.p}</small></div>
-                    <div class="cart-controls">
+        list.innerHTML = cart.map(x => {
+            total += x.p * x.q; count += x.q;
+            return `<div class="cart-item">
+                <img src="${x.i}" class="cart-item-img" onerror="this.src='https://via.placeholder.com/60?text=Ürün'">
+                <div class="cart-item-info">
+                    <div class="cart-item-name">${x.n}</div>
+                    <div class="cart-item-price">₺${(x.p * x.q).toFixed(2)}</div>
+                    <div class="qty-controls">
                         <button class="qty-btn" onclick="changeQty('${x.n}', -1)">-</button>
-                        <span>${x.qty}</span>
+                        <span style="color:white;">${x.q} Adet</span>
                         <button class="qty-btn" onclick="changeQty('${x.n}', 1)">+</button>
                     </div>
-                    <button class="del-btn" onclick="changeQty('${x.n}', -${x.qty})">SİL</button>
-                </div>`).join('');
-            cart.forEach(x => subTotal += (x.p * x.qty));
-            const shipping = subTotal >= 750 ? 0 : 95;
-            document.getElementById('sub-total').innerText = "₺" + subTotal.toFixed(2);
-            document.getElementById('shipping-fee').innerText = shipping === 0 ? "BEDAVA" : "₺" + shipping;
-            document.getElementById('grand-total').innerText = "₺" + (subTotal + shipping).toFixed(2);
-            priceBox.style.display="block";
-            document.getElementById('s-detay').value = cart.map(x => `${x.n} (x${x.qty})`).join(', ');
-        }
-    }
-
-    function togglePay(s) {
-        document.getElementById('cart-view').style.display = s ? 'none' : 'block';
-        document.getElementById('pay-view').style.display = s ? 'block' : 'none';
-    }
-
-    document.getElementById('order-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const res = await fetch("https://formspree.io/f/xdapnakw", { method: 'POST', body: new FormData(e.target), headers: { 'Accept': 'application/json' } });
-        if(res.ok) { alert("Sipariş Alındı!"); cart = []; updateUI(); togglePay(false); showPage('home'); }
-    });
-
-    function preparePcbMail() {
-        const ad = document.getElementById('p-ad').value;
-        if(!ad) return alert("Lütfen adınızı girin.");
-        const adet = document.getElementById('p-adet').value;
-        const kat = document.getElementById('p-kat').value;
-        const not = document.getElementById('p-not').value;
-        
-        const subject = encodeURIComponent("PCB Teklif Talebi - " + ad);
-        const body = encodeURIComponent(`Müşteri: ${ad}\nAdet: ${adet}\nKatman: ${kat}\nNotlar: ${not}\n\n(Lütfen bu maile devrenizin resmini/gerber dosyasını eklemeyi unutmayın!)`);
-        
-        window.mailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=ortaklarpcb@gmail.com&su=${subject}&body=${body}`;
-        
-        document.getElementById('modal-bg').style.display = 'block';
-        document.getElementById('mail-modal').style.display = 'block';
-    }
-
-    function openGmail() {
-        window.open(window.mailUrl, '_blank');
-        document.getElementById('modal-bg').style.display = 'none';
-        document.getElementById('mail-modal').style.display = 'none';
+                </div>
+                <button class="delete-btn" onclick="removeItem('${x.n}')">🗑 Sil</button>
+            </div>`;
+        }).join('');
+        document.getElementById('cart-count').innerText = count;
+        document.getElementById('price-box').style.display = count > 0 ? 'block' : 'none';
+        document.getElementById('grand-total').innerText = "Toplam: ₺" + total.toFixed(2);
     }
 
     function showPage(id) {
@@ -283,7 +339,25 @@
         window.scrollTo(0,0);
     }
 
-    window.onload = () => { render(); setTimeout(() => document.getElementById('loader').style.display='none', 3000); };
+    function sendOrderWhatsApp() {
+        if (cart.length === 0) return;
+        let urunlerMetni = ""; let toplamFiyat = 0;
+        cart.forEach(item => { urunlerMetni += `- ${item.n} (x${item.q})%0A`; toplamFiyat += item.p * item.q; });
+        const mesaj = `*YENİ SİPARİŞ - ORTAKLAR PCB*%0A%0A${urunlerMetni}%0A*Toplam Tutar:* ₺${toplamFiyat.toFixed(2)}`;
+        window.open(`https://api.whatsapp.com/send?phone=${telefonNumarasi}&text=${mesaj}`, '_blank');
+    }
+
+    function sendPCBMail() {
+        const ad = document.getElementById('pcb-ad').value;
+        const olcu = document.getElementById('pcb-olcu').value;
+        const adet = document.getElementById('pcb-adet').value;
+        const not = document.getElementById('pcb-not').value;
+        if(!ad || !olcu) { alert("Lütfen alanları doldurun!"); return; }
+        const mesaj = `*YENİ PCB TEKLİF TALEBİ*%0A%0A👤 *Müşteri:* ${ad}%0A📏 *Ölçüler:* ${olcu}%0A📦 *Adet:* ${adet}%0A📝 *Notlar:* ${not || 'Belirtilmedi'}`;
+        window.open(`https://api.whatsapp.com/send?phone=${telefonNumarasi}&text=${mesaj}`, '_blank');
+    }
+
+    window.onload = () => { render(); setTimeout(() => document.getElementById('loader').style.display='none', 1500); };
 </script>
 </body>
 </html>
